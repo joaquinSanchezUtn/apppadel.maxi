@@ -1,0 +1,14 @@
+---
+description: Reglas del proyecto de reservas de pádel. Aplican siempre.
+alwaysApply: true
+---
+- Idioma: respondé en español y comentá el código en español. Es obligatorio.
+- Fuente de verdad: docs/PLAN.md. Solo se implementa el paso actual. Si algo del plan no cierra, proponé el cambio y esperá confirmación; no lo cambies solo.
+- Esqueleto primero: antes de implementar una pantalla o un endpoint, mostrá el esquema (entidades, endpoints, componentes, tests) y esperá el OK.
+- Contrato único: el OpenAPI que publica el backend, exportado a docs/api/openapi.json. Los tipos TypeScript y el cliente Java se generan desde ahí, no se escriben a mano.
+- Paridad: una pantalla está terminada cuando funciona en React y en JavaFX contra la misma base, con los mismos tests de API.
+- Progreso en vivo: docs/PROGRESO.md tiene el paso actual, qué se hizo, qué falta y cómo retomar. Se actualiza en cada commit.
+- Commits chicos y frecuentes, con mensaje en español. Nunca hagas push (la única excepción fue el push inicial del repo). Nunca mergees a main.
+- Máximo 4 subagentes en paralelo.
+- Un paso del plan cierra con: tests de API en verde, React funcionando, JavaFX funcionando, verificador conforme y nada anterior roto.
+- Ante la duda, preguntá. No inventes requisitos ni datos.

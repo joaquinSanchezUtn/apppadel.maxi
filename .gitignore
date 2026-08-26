@@ -1,0 +1,22 @@
+# Java
+target/
+*.class
+*.jar
+*.log
+.mvn/wrapper/maven-wrapper.jar
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# Entorno
+.env
+.env.*
+!.env.example
+
+# Sistema e IDE
+.DS_Store
+.idea/
+*.iml
+.vscode/
