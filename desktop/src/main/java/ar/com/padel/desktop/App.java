@@ -27,16 +27,17 @@ public class App extends Application {
 
     private Scene escena;
     private VBox raiz;
+    private Label titulo;
+    private Label respuesta;
 
     @Override
     public void start(Stage escenario) {
-        Label titulo = new Label("Hola apppadel");
-        titulo.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
+        titulo = new Label("Hola apppadel");
 
         Button botonTema = new Button();
         botonTema.setOnAction(e -> alternarTema(escenario, botonTema));
 
-        Label respuesta = new Label("Consultando /health...");
+        respuesta = new Label("Consultando /health...");
         respuesta.setWrapText(true);
 
         HBox cabecera = new HBox(12, titulo, botonTema);
@@ -90,7 +91,19 @@ public class App extends Application {
         String hoja = "dark".equals(tema) ? "/tokens-dark.css" : "/tokens-light.css";
         escena.getStylesheets().add(getClass().getResource(hoja).toExternalForm());
         raiz.setStyle("-fx-background-color: -color-fondo;");
+        titulo.setStyle("-fx-font-size: -fuente-titulo; -fx-font-weight: bold; -fx-text-fill: -color-texto;");
+        respuesta.setStyle("-fx-text-fill: -color-texto; -fx-font-size: -fuente-etiqueta;");
         boton.setText("Tema: " + ("dark".equals(tema) ? "oscuro" : "claro"));
+        boton.setStyle(
+                "-fx-background-color: -color-superficie; "
+                        + "-fx-text-fill: -color-texto; "
+                        + "-fx-border-color: -color-borde; "
+                        + "-fx-border-width: -borde-ancho; "
+                        + "-fx-background-radius: -radio-control; "
+                        + "-fx-border-radius: -radio-control; "
+                        + "-fx-font-family: -fuente-inter; "
+                        + "-fx-font-size: -fuente-cuerpo; "
+                        + "-fx-min-height: -toque-minimo;");
         escenario.setTitle("AppPadel");
     }
 

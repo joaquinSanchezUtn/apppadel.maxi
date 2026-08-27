@@ -5,4 +5,4 @@ export {
   type HealthResponse,
 } from './client';
 
-export { tokens, colores, cssVar, type Tema } from './tokens';
+export { tokens, colores, colorToken, type Tema } from './tokens';

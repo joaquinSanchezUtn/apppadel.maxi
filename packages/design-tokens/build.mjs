@@ -13,11 +13,40 @@ const tokens = JSON.parse(readFileSync(join(__dirname, 'tokens.json'), 'utf8'))
 
 const { dark, light } = tokens.color
 
-function varsTema(tema, prefijo = '') {
+function kebab(s) {
+  return s.replace(/([A-Z])/g, '-$1').toLowerCase()
+}
+
+function varsColorTema(tema) {
   const c = tema === 'dark' ? dark : light
   return Object.entries(c)
-    .map(([k, v]) => `  ${prefijo}--color-${k.replace(/([A-Z])/g, '-$1').toLowerCase()}: ${v};`)
+    .map(([k, v]) => `  --color-${kebab(k)}: ${v};`)
     .join('\n')
+}
+
+function varsComunes() {
+  const lines = []
+  for (const [k, v] of Object.entries(tokens.opacidad)) {
+    lines.push(`  --opacidad-${kebab(k)}: ${v};`)
+  }
+  for (const [k, v] of Object.entries(tokens.tipografia.tamano)) {
+    lines.push(`  --fuente-${kebab(k)}: ${v}px;`)
+  }
+  lines.push(`  --fuente-inter: '${tokens.tipografia.familia.inter}', sans-serif;`)
+  lines.push(`  --fuente-barlow: '${tokens.tipografia.familia.barlow}', sans-serif;`)
+  lines.push(`  --line-height-inter: ${tokens.tipografia.lineHeight.inter};`)
+  lines.push(`  --line-height-barlow: ${tokens.tipografia.lineHeight.barlow};`)
+  for (const [k, v] of Object.entries(tokens.espaciado)) {
+    lines.push(`  --espacio-${k}: ${v}px;`)
+  }
+  for (const [k, v] of Object.entries(tokens.radio)) {
+    lines.push(`  --radio-${k}: ${v}px;`)
+  }
+  lines.push(`  --borde-ancho: ${tokens.borde.ancho}px;`)
+  lines.push(`  --transicion-rapida: ${tokens.transicion.rapida};`)
+  lines.push(`  --toque-minimo: ${tokens.toque.minimo}px;`)
+  lines.push(`  --toque-fila-desktop: ${tokens.toque.filaDesktop}px;`)
+  return lines.join('\n')
 }
 
 const fontFace = `
@@ -37,32 +66,29 @@ const fontFace = `
 }
 `.trim()
 
+const comunes = varsComunes()
+
 const tokensCss = `/* Generado por packages/design-tokens — no editar a mano */
 ${fontFace}
 
 :root,
 [data-theme="dark"] {
-${varsTema('dark')}
-  --font-cifras: '${tokens.font.cifras}', sans-serif;
-  --font-texto: '${tokens.font.texto}', sans-serif;
-  --radius-sm: ${tokens.radius.sm};
-  --radius-md: ${tokens.radius.md};
-  --spacing-xs: ${tokens.spacing.xs};
-  --spacing-sm: ${tokens.spacing.sm};
-  --spacing-md: ${tokens.spacing.md};
-  --spacing-lg: ${tokens.spacing.lg};
-  --spacing-xl: ${tokens.spacing.xl};
+${varsColorTema('dark')}
+${comunes}
 }
 
 [data-theme="light"] {
-${varsTema('light')}
+${varsColorTema('light')}
 }
 
 body {
-  font-family: var(--font-texto);
+  font-family: var(--fuente-inter);
+  font-size: var(--fuente-cuerpo);
+  line-height: var(--line-height-inter);
   background: var(--color-fondo);
   color: var(--color-texto);
   margin: 0;
+  transition: background-color var(--transicion-rapida), color var(--transicion-rapida);
 }
 `
 
@@ -77,22 +103,33 @@ export const colores = {
   light: tokens.color.light,
 } as const
 
-export function cssVar(nombre: keyof typeof tokens.color.dark, tema: Tema = 'dark'): string {
-  const clave = nombre.replace(/([A-Z])/g, '-$1').toLowerCase()
+export function colorToken(nombre: keyof typeof tokens.color.dark, tema: Tema = 'dark'): string {
   return colores[tema][nombre]
 }
 `
 
 function cssJavaFx(tema) {
   const c = tema === 'dark' ? dark : light
-  const lines = Object.entries(c).map(([k, v]) => {
-    const cssKey = k.replace(/([A-Z])/g, '-$1').toLowerCase()
-    return `-color-${cssKey}: ${v};`
-  })
-  return `.root {\n  ${lines.join('\n  ')}\n  -font-cifras: '${tokens.font.cifras}';\n  -font-texto: '${tokens.font.texto}';\n  -radius-sm: ${tokens.radius.sm};\n  -radius-md: ${tokens.radius.md};\n}\n`
+  const colorLines = Object.entries(c).map(([k, v]) => `-color-${kebab(k)}: ${v};`)
+  const opacityLines = Object.entries(tokens.opacidad).map(([k, v]) => `-opacidad-${kebab(k)}: ${v};`)
+  const fontLines = Object.entries(tokens.tipografia.tamano).map(
+    ([k, v]) => `-fuente-${kebab(k)}: ${v}px;`,
+  )
+  const spaceLines = Object.entries(tokens.espaciado).map(([k, v]) => `-espacio-${k}: ${v}px;`)
+  const radiusLines = Object.entries(tokens.radio).map(([k, v]) => `-radio-${k}: ${v}px;`)
+
+  return `.root {
+  ${[...colorLines, ...opacityLines, ...fontLines, ...spaceLines, ...radiusLines].join('\n  ')}
+  -fuente-inter: '${tokens.tipografia.familia.inter}';
+  -fuente-barlow: '${tokens.tipografia.familia.barlow}';
+  -borde-ancho: ${tokens.borde.ancho}px;
+  -transicion-rapida: ${tokens.transicion.rapida};
+  -toque-minimo: ${tokens.toque.minimo}px;
+  -toque-fila-desktop: ${tokens.toque.filaDesktop}px;
+}
+`
 }
 
-// Salidas
 const webCss = join(raiz, 'web/src/styles/tokens.css')
 const coreTs = join(raiz, 'packages/core/src/tokens.ts')
 const desktopDark = join(raiz, 'desktop/src/main/resources/tokens-dark.css')
@@ -107,7 +144,6 @@ writeFileSync(coreTs, tokensTs)
 writeFileSync(desktopDark, cssJavaFx('dark'))
 writeFileSync(desktopLight, cssJavaFx('light'))
 
-// Copiar fuentes desde @fontsource si están instaladas
 const fontsDir = join(__dirname, 'fonts')
 mkdirSync(fontsDir, { recursive: true })
 
@@ -122,7 +158,3 @@ if (existsSync(barlowSrc)) {
 }
 
 console.log('tokens:build OK')
-console.log('  →', webCss)
-console.log('  →', coreTs)
-console.log('  →', desktopDark)
-console.log('  →', desktopLight)

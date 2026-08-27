@@ -16,3 +16,5 @@ alwaysApply: true
 - Clientes tontos: las reglas de negocio y los estados (pasado, reservable, plazos, precio) los decide el backend. En web y React Native la lógica de pantalla vive en packages/core como hooks y estado; en JavaFX, en un ViewModel equivalente con los mismos nombres. Las vistas solo pintan.
 - Compatibilidad con React Native: en packages/core no entra nada del DOM, de CSS ni de React Router; lo que toque el navegador queda en web/.
 - Diseño: colores, tipografías, radios y espaciados salen de packages/design-tokens y se generan para los tres clientes; no se hardcodean en las vistas. Los dos temas (oscuro por defecto, claro opcional) existen en los tres.
+- Lo visual sale de docs/DISENO.md. Ningún componente usa un color, tamaño, radio o fuente que no sea un token generado. El verificador rechaza valores hardcodeados en vistas.
+- Cada componente de pantalla existe con el mismo nombre y los mismos estados en web, React Native y JavaFX (sufijo `Vista` en Java).
