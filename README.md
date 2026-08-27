@@ -20,11 +20,17 @@ cp .env.example .env
 # Completar MYSQL_ROOT_PASSWORD y MYSQL_PASSWORD
 
 # 2. Base de datos
+cp .env.example .env
 docker compose up -d
+
+# Si el backend no conecta (Access denied), el volumen tiene credenciales viejas:
+# docker compose down -v && docker compose up -d
 
 # 3. Backend (desde backend/)
 export JAVA_HOME=$(/usr/libexec/java_home -v 21)
-./mvnw spring-boot:run
+export SPRING_DATASOURCE_USERNAME=padel
+export SPRING_DATASOURCE_PASSWORD=padel
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 
 # 4. Web (desde la raíz)
 npm install

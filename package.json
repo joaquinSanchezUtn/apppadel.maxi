@@ -7,7 +7,8 @@
   ],
   "scripts": {
     "api:export": "mkdir -p docs/api && curl -sf http://localhost:8080/v3/api-docs -o docs/api/openapi.json",
-    "api:generate": "npm run api:generate:ts -w @apppadel/core && npm run api:generate:java --prefix desktop",
+    "api:generate": "npm run api:generate:ts && npm run api:generate:java",
+    "api:generate:java": "cd desktop && mvn generate-sources",
     "api:generate:ts": "npm run generate -w @apppadel/core",
     "dev:web": "npm run dev -w web"
   }
