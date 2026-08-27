@@ -1,0 +1,73 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "AppPadel API",
+    "description": "Contrato mínimo para GET /health (alineado con HealthResponse del backend).",
+    "version": "0.1.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "tags": ["Health"],
+        "summary": "Estado del servicio y la base de datos",
+        "responses": {
+          "200": {
+            "description": "Servicio y base operativos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Servicio degradado (base no responde)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HealthResponse": {
+        "type": "object",
+        "required": ["estado", "version", "base", "hora"],
+        "properties": {
+          "estado": {
+            "type": "string",
+            "description": "Estado general del servicio",
+            "enum": ["ok", "degradado"]
+          },
+          "version": {
+            "type": "string",
+            "description": "Versión de la aplicación"
+          },
+          "base": {
+            "type": "string",
+            "description": "Estado de la conexión a la base de datos",
+            "enum": ["ok", "error"]
+          },
+          "hora": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Instante de la consulta (ISO-8601)"
+          }
+        }
+      }
+    }
+  }
+}
