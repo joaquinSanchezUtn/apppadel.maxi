@@ -1,8 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { initTema } from './lib/tema'
+import './styles/tokens.css'
 import './index.css'
 import App from './App.tsx'
+
+initTema()
 
 const queryClient = new QueryClient()
 

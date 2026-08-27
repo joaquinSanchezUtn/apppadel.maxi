@@ -1,0 +1,15 @@
+.root {
+  -color-fondo: #0A0E14;
+  -color-superficie: #131A24;
+  -color-borde: #1F2A38;
+  -color-texto: #F2F5F9;
+  -color-texto-secundario: #8B97A8;
+  -color-acento: #2D6BE0;
+  -color-acento-texto: #6EA3FF;
+  -color-rival: #FF7A1F;
+  -color-positivo: #B8F534;
+  -font-cifras: 'Barlow Condensed';
+  -font-texto: 'Inter';
+  -radius-sm: 12px;
+  -radius-md: 16px;
+}

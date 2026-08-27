@@ -6,6 +6,7 @@
     "packages/*"
   ],
   "scripts": {
+    "tokens:build": "npm run build -w @apppadel/design-tokens",
     "api:export": "mkdir -p docs/api && curl -sf http://localhost:8080/v3/api-docs -o docs/api/openapi.json",
     "api:generate": "npm run api:generate:ts && npm run api:generate:java",
     "api:generate:java": "cd desktop && mvn generate-sources",

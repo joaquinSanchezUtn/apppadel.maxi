@@ -12,3 +12,7 @@ alwaysApply: true
 - Máximo 4 subagentes en paralelo.
 - Un paso del plan cierra con: tests de API en verde, React funcionando, JavaFX funcionando, verificador conforme y nada anterior roto.
 - Ante la duda, preguntá. No inventes requisitos ni datos.
+- Tres clientes siempre: cada pantalla se especifica con un contrato común (API + ViewModel) y una sección por cliente: React web, JavaFX y React Native (después). Nada se diseña para uno solo.
+- Clientes tontos: las reglas de negocio y los estados (pasado, reservable, plazos, precio) los decide el backend. En web y React Native la lógica de pantalla vive en packages/core como hooks y estado; en JavaFX, en un ViewModel equivalente con los mismos nombres. Las vistas solo pintan.
+- Compatibilidad con React Native: en packages/core no entra nada del DOM, de CSS ni de React Router; lo que toque el navegador queda en web/.
+- Diseño: colores, tipografías, radios y espaciados salen de packages/design-tokens y se generan para los tres clientes; no se hardcodean en las vistas. Los dos temas (oscuro por defecto, claro opcional) existen en los tres.

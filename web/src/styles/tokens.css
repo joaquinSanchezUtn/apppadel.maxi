@@ -1,0 +1,56 @@
+/* Generado por packages/design-tokens — no editar a mano */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url('../../packages/design-tokens/fonts/Inter-Variable.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../../packages/design-tokens/fonts/BarlowCondensed-Medium.woff2') format('woff2');
+}
+
+:root,
+[data-theme="dark"] {
+  --color-fondo: #0A0E14;
+  --color-superficie: #131A24;
+  --color-borde: #1F2A38;
+  --color-texto: #F2F5F9;
+  --color-texto-secundario: #8B97A8;
+  --color-acento: #2D6BE0;
+  --color-acento-texto: #6EA3FF;
+  --color-rival: #FF7A1F;
+  --color-positivo: #B8F534;
+  --font-cifras: 'Barlow Condensed', sans-serif;
+  --font-texto: 'Inter', sans-serif;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+}
+
+[data-theme="light"] {
+  --color-fondo: #F2F5F9;
+  --color-superficie: #FFFFFF;
+  --color-borde: #D8DEE6;
+  --color-texto: #0A0E14;
+  --color-texto-secundario: #5A6577;
+  --color-acento: #2D6BE0;
+  --color-acento-texto: #1E4FA8;
+  --color-rival: #E56A10;
+  --color-positivo: #6BA812;
+}
+
+body {
+  font-family: var(--font-texto);
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  margin: 0;
+}
