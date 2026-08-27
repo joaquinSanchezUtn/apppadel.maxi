@@ -1,14 +1,11 @@
 # Progreso
 
-Paso actual: 0 (base, sin pantallas) — casi cerrado
+Paso actual: 1 (grilla del complejo, pantalla 2)
 Hecho:
-- base del repo (plan, reglas, subagentes)
-- raíz monorepo: workspaces, Docker MySQL, scripts npm
-- backend: Spring Boot 4 + Flyway V1 + dominio + generación turnos + reserva atómica + seed dev + GET /health (31 tests OK, incl. 100 hilos con Testcontainers)
-- packages/core: tipos OpenAPI + cliente fetch
-- web: Vite React pantalla hola
-- desktop: JavaFX pantalla hola
-Falta verificar en vivo:
-- MySQL local con credenciales de .env.example (si falla: `docker compose down -v`)
-- backend dev + `npm run api:export` + hola React/JavaFX contra API viva
-Cómo retomar: levantar stack según README, confirmar /health, luego avisar para marcar Paso 1
+- Paso 0 cerrado: backend, core, web hola, desktop hola, tests (31 OK)
+- Fase A Paso 1: design-tokens, temas web/desktop, reglas RN, plan §6 definido
+Falta:
+- Datos del club piloto ([COMPLETAR] en prompt Paso 1)
+- Fase B: especificación del arquitecto (migración V2, API grilla, ViewModel, UI)
+- Fase C: implementación backend + web + desktop + verificador
+Cómo retomar: completar datos piloto, confirmar spec arquitecto (Fase B), luego implementar Fase C según docs/PLAN.md pantalla 2
