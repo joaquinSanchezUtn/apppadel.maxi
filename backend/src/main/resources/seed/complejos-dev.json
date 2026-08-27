@@ -1,0 +1,74 @@
+{
+  "complejos": [
+    {
+      "slug": "world-padel-center",
+      "nombre": "World Pádel Center MDQ",
+      "direccion": "Acha 250, Mar del Plata",
+      "zona": "Zona sur",
+      "telefono": "+54 223 680-0369",
+      "horaApertura": "08:00",
+      "horaCierre": "23:00",
+      "duracionTurnoMin": 90,
+      "diasAnticipacion": 6,
+      "canchas": [
+        { "nombre": "Cancha 1", "techada": true },
+        { "nombre": "Cancha 2", "techada": true },
+        { "nombre": "Cancha 3", "techada": true },
+        { "nombre": "Cancha 4", "techada": true }
+      ],
+      "precios": [
+        { "diasSemana": "todos", "horaDesde": "08:00", "horaHasta": "18:00", "precio": 28000 },
+        { "diasSemana": "todos", "horaDesde": "18:00", "horaHasta": "23:00", "precio": 34000 }
+      ],
+      "fuente": "Google Maps; ATC (atcsports.io/sportclub/190); Facebook del club",
+      "verificar": "Horario real: lunes a sábado 8:00 a 00:00, domingos 10:00 a 00:00; en ATC figura hasta la 1:00 algunos días. Se cargó cierre 23:00 por la grilla de 90 minutos (ver decisión pendiente). Precios estimados."
+    },
+    {
+      "slug": "la-masia",
+      "nombre": "La Masia Club de Pádel",
+      "direccion": "Juramento 55, Mar del Plata",
+      "zona": "Zona sur",
+      "telefono": "+54 223 680-0585",
+      "horaApertura": "08:00",
+      "horaCierre": "23:00",
+      "duracionTurnoMin": 90,
+      "diasAnticipacion": 14,
+      "canchas": [
+        { "nombre": "Cancha 1", "techada": true },
+        { "nombre": "Cancha 2", "techada": true },
+        { "nombre": "Cancha 3", "techada": true },
+        { "nombre": "Cancha 4", "techada": true },
+        { "nombre": "Cancha 5", "techada": true },
+        { "nombre": "Cancha 6", "techada": true }
+      ],
+      "precios": [
+        { "diasSemana": "todos", "horaDesde": "08:00", "horaHasta": "18:00", "precio": 28000 },
+        { "diasSemana": "todos", "horaDesde": "18:00", "horaHasta": "23:00", "precio": 34000 }
+      ],
+      "fuente": "Google Maps; reseñas de Google; está en ATC (atcsports.io/venues/la-masia-mar-del-plata)",
+      "verificar": "Cantidad de canchas (6) y que sean techadas salen de reseñas, no de la página del club. Horario real 8:00 a 00:00 todos los días; se cargó cierre 23:00. Anticipación no publicada: se usó el default. Precios estimados."
+    },
+    {
+      "slug": "kongo-padel",
+      "nombre": "Kongo Padel",
+      "direccion": "Av. Colón 5402, Mar del Plata",
+      "zona": "Zona oeste",
+      "telefono": "+54 223 564-5358",
+      "horaApertura": "00:00",
+      "horaCierre": "24:00",
+      "duracionTurnoMin": 90,
+      "diasAnticipacion": 14,
+      "canchas": [
+        { "nombre": "Cancha 1", "techada": true },
+        { "nombre": "Cancha 2", "techada": true },
+        { "nombre": "Cancha 3", "techada": true }
+      ],
+      "precios": [
+        { "diasSemana": "todos", "horaDesde": "00:00", "horaHasta": "18:00", "precio": 28000 },
+        { "diasSemana": "todos", "horaDesde": "18:00", "horaHasta": "24:00", "precio": 34000 }
+      ],
+      "fuente": "Google Maps; padellands.com (3 canchas, dato de 2024)",
+      "verificar": "Abre las 24 horas según Google: son 16 turnos exactos de 90 minutos por cancha. Cantidad de canchas y si son techadas: confirmar con el club. Anticipación no publicada: default. Precios estimados."
+    }
+  ]
+}
