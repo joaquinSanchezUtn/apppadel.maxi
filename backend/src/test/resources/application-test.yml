@@ -1,0 +1,16 @@
+# Perfil "test": el datasource real lo inyecta Testcontainers vía @ServiceConnection.
+# Sin seed (los tests arman sus propios datos) y sin el runner de generación (es @Profile("dev")).
+spring:
+  flyway:
+    locations: classpath:db/migration
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+padel:
+  zona: America/Argentina/Buenos_Aires
+  generacion:
+    dias: 30
+  reserva:
+    anticipacion-minima-min: 15
+    dias-maximos: 14
