@@ -11,6 +11,7 @@
     "api:generate": "npm run api:generate:ts && npm run api:generate:java",
     "api:generate:java": "cd desktop && mvn generate-sources",
     "api:generate:ts": "npm run generate -w @apppadel/core",
-    "dev:web": "npm run dev -w web"
+    "dev:web": "npm run dev -w web",
+    "test:core": "npm run test -w @apppadel/core"
   }
 }

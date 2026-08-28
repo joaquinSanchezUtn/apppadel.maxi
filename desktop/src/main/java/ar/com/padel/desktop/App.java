@@ -1,13 +1,8 @@
 package ar.com.padel.desktop;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
+import ar.com.padel.desktop.grilla.vista.GrillaVista;
 import java.util.prefs.Preferences;
 import javafx.application.Application;
-import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -17,97 +12,89 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 /**
- * Pantalla "hola" del paso 0: título, toggle de tema y respuesta de GET /health.
+ * Launcher del cliente de escritorio: título, toggle de tema y un acceso directo a la grilla de
+ * World Padel Center (Paso 1, pantalla 2). El login (Paso 2) todavía no existe, así que no hay
+ * selector de complejos: alcanza con probar la grilla contra el complejo sembrado en dev.
  */
 public class App extends Application {
 
-    private static final String HEALTH_URL = "http://localhost:8080/health";
-    private static final String PREF_TEMA = "tema";
-    private static final Preferences PREFS = Preferences.userNodeForPackage(App.class);
+	private static final String API_BASE_URL = "http://localhost:8080";
+	private static final String SLUG_DEMO = "world-padel-center";
+	private static final String PREF_TEMA = "tema";
+	private static final Preferences PREFS = Preferences.userNodeForPackage(App.class);
 
-    private Scene escena;
-    private VBox raiz;
-    private Label titulo;
-    private Label respuesta;
+	private Stage escenario;
+	private Scene escena;
 
-    @Override
-    public void start(Stage escenario) {
-        titulo = new Label("Hola apppadel");
+	@Override
+	public void start(Stage escenario) {
+		this.escenario = escenario;
+		escenario.setTitle("AppPadel");
+		mostrarLauncher();
+		escenario.show();
+	}
 
-        Button botonTema = new Button();
-        botonTema.setOnAction(e -> alternarTema(escenario, botonTema));
+	private void mostrarLauncher() {
+		Label titulo = new Label("AppPadel");
+		titulo.getStyleClass().add("titulo-complejo");
 
-        respuesta = new Label("Consultando /health...");
-        respuesta.setWrapText(true);
+		Button botonTema = new Button();
+		botonTema.getStyleClass().add("boton-secundario");
+		botonTema.setOnAction(e -> alternarTema(botonTema));
 
-        HBox cabecera = new HBox(12, titulo, botonTema);
-        raiz = new VBox(12, cabecera, respuesta);
-        raiz.setPadding(new Insets(24));
+		Button botonGrilla = new Button("Ver grilla — World Padel Center");
+		botonGrilla.getStyleClass().add("boton-primario");
+		botonGrilla.setOnAction(e -> mostrarGrilla(SLUG_DEMO));
 
-        escena = new Scene(raiz, 640, 260);
-        escenario.setTitle("AppPadel");
-        escenario.setScene(escena);
-        aplicarTema(escenario, botonTema, leerTema());
-        escenario.show();
+		HBox cabecera = new HBox(12, titulo, botonTema);
+		VBox raiz = new VBox(24, cabecera, botonGrilla);
+		raiz.getStyleClass().add("root");
+		raiz.setPadding(new Insets(24));
 
-        Thread.ofVirtual().start(() -> consultarHealth(respuesta));
-    }
+		escena = new Scene(raiz, 720, 480);
+		escenario.setScene(escena);
+		aplicarHojas(leerTema());
+		actualizarTextoBotonTema(botonTema);
+	}
 
-    private static void consultarHealth(Label respuesta) {
-        try {
-            HttpClient cliente = HttpClient.newBuilder()
-                    .connectTimeout(Duration.ofSeconds(5))
-                    .build();
-            HttpRequest peticion = HttpRequest.newBuilder()
-                    .uri(URI.create(HEALTH_URL))
-                    .GET()
-                    .timeout(Duration.ofSeconds(10))
-                    .build();
-            HttpResponse<String> httpRespuesta =
-                    cliente.send(peticion, HttpResponse.BodyHandlers.ofString());
-            String texto = httpRespuesta.statusCode() + " — " + httpRespuesta.body();
-            Platform.runLater(() -> respuesta.setText(texto));
-        } catch (Exception excepcion) {
-            Platform.runLater(() -> respuesta.setText("Error: " + excepcion.getMessage()));
-        }
-    }
+	private void mostrarGrilla(String slug) {
+		GrillaVista vista = new GrillaVista(slug, API_BASE_URL, this::mostrarLauncher, this::alternarTemaDesdeGrilla);
+		escena = new Scene(vista, 1024, 720);
+		escenario.setScene(escena);
+		aplicarHojas(leerTema());
+	}
 
-    private String leerTema() {
-        return PREFS.get(PREF_TEMA, "dark");
-    }
+	private void alternarTemaDesdeGrilla() {
+		guardarTema("dark".equals(leerTema()) ? "light" : "dark");
+		aplicarHojas(leerTema());
+	}
 
-    private void guardarTema(String tema) {
-        PREFS.put(PREF_TEMA, tema);
-    }
+	private void alternarTema(Button boton) {
+		guardarTema("dark".equals(leerTema()) ? "light" : "dark");
+		aplicarHojas(leerTema());
+		actualizarTextoBotonTema(boton);
+	}
 
-    private void alternarTema(Stage escenario, Button boton) {
-        String siguiente = "dark".equals(leerTema()) ? "light" : "dark";
-        aplicarTema(escenario, boton, siguiente);
-    }
+	private void actualizarTextoBotonTema(Button boton) {
+		boton.setText("Tema: " + ("dark".equals(leerTema()) ? "oscuro" : "claro"));
+	}
 
-    private void aplicarTema(Stage escenario, Button boton, String tema) {
-        guardarTema(tema);
-        escena.getStylesheets().clear();
-        String hoja = "dark".equals(tema) ? "/tokens-dark.css" : "/tokens-light.css";
-        escena.getStylesheets().add(getClass().getResource(hoja).toExternalForm());
-        raiz.setStyle("-fx-background-color: -color-fondo;");
-        titulo.setStyle("-fx-font-size: -fuente-titulo; -fx-font-weight: bold; -fx-text-fill: -color-texto;");
-        respuesta.setStyle("-fx-text-fill: -color-texto; -fx-font-size: -fuente-etiqueta;");
-        boton.setText("Tema: " + ("dark".equals(tema) ? "oscuro" : "claro"));
-        boton.setStyle(
-                "-fx-background-color: -color-superficie; "
-                        + "-fx-text-fill: -color-texto; "
-                        + "-fx-border-color: -color-borde; "
-                        + "-fx-border-width: -borde-ancho; "
-                        + "-fx-background-radius: -radio-control; "
-                        + "-fx-border-radius: -radio-control; "
-                        + "-fx-font-family: -fuente-inter; "
-                        + "-fx-font-size: -fuente-cuerpo; "
-                        + "-fx-min-height: -toque-minimo;");
-        escenario.setTitle("AppPadel");
-    }
+	private void aplicarHojas(String tema) {
+		escena.getStylesheets().clear();
+		String hojaTokens = "dark".equals(tema) ? "/tokens-dark.css" : "/tokens-light.css";
+		escena.getStylesheets().add(getClass().getResource(hojaTokens).toExternalForm());
+		escena.getStylesheets().add(getClass().getResource("/componentes.css").toExternalForm());
+	}
 
-    public static void main(String[] args) {
-        launch(args);
-    }
+	private String leerTema() {
+		return PREFS.get(PREF_TEMA, "dark");
+	}
+
+	private void guardarTema(String tema) {
+		PREFS.put(PREF_TEMA, tema);
+	}
+
+	public static void main(String[] args) {
+		launch(args);
+	}
 }

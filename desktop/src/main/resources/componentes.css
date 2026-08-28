@@ -1,0 +1,215 @@
+/*
+ * Componentes de la grilla (Paso 1, DISENO.md §7/§8). Solo referencia colores/tamaños
+ * "looked-up" definidos en tokens-dark.css / tokens-light.css: cambiar de tema es intercambiar
+ * esa hoja, nunca esta. Ningún hex ni tamaño literal acá (criterio de verificación §9.1).
+ */
+
+.root {
+  -fx-font-family: -fuente-inter;
+  -fx-background-color: -color-fondo;
+}
+
+.titulo-complejo {
+  -fx-font-family: -fuente-inter;
+  -fx-font-size: -fuente-titulo;
+  -fx-font-weight: bold;
+  -fx-text-fill: -color-texto;
+}
+
+.subtitulo-complejo,
+.texto-secundario {
+  -fx-font-family: -fuente-inter;
+  -fx-font-size: -fuente-micro;
+  -fx-text-fill: -color-texto-secundario;
+}
+
+.texto-error {
+  -fx-font-family: -fuente-inter;
+  -fx-font-size: -fuente-cuerpo;
+  -fx-text-fill: -color-error;
+}
+
+.barra-superior {
+  -fx-background-color: -color-fondo;
+}
+
+/* Botones */
+
+.boton-primario {
+  -fx-background-color: -color-acento;
+  -fx-text-fill: -color-sobre-acento;
+  -fx-font-family: -fuente-inter;
+  -fx-font-size: -fuente-cuerpo;
+  -fx-font-weight: bold;
+  -fx-background-radius: -radio-control;
+  -fx-border-radius: -radio-control;
+  -fx-min-height: -toque-minimo;
+  -fx-cursor: hand;
+}
+
+.boton-secundario {
+  -fx-background-color: -color-superficie;
+  -fx-text-fill: -color-acento-texto;
+  -fx-border-color: -color-borde;
+  -fx-border-width: -borde-ancho;
+  -fx-font-family: -fuente-inter;
+  -fx-font-size: -fuente-cuerpo;
+  -fx-background-radius: -radio-control;
+  -fx-border-radius: -radio-control;
+  -fx-min-height: -toque-fila-desktop;
+  -fx-cursor: hand;
+}
+
+.boton-icono {
+  -fx-background-color: transparent;
+  -fx-text-fill: -color-texto-secundario;
+  -fx-font-size: -fuente-cuerpo;
+  -fx-cursor: hand;
+}
+
+/* Pill de fecha (barra superior) */
+
+.pill-fecha {
+  -fx-background-color: -color-superficie;
+  -fx-border-color: -color-borde;
+  -fx-border-width: -borde-ancho;
+  -fx-background-radius: -radio-pill;
+  -fx-border-radius: -radio-pill;
+  -fx-padding: -espacio-8;
+}
+
+.pill-fecha-etiqueta {
+  -fx-font-family: -fuente-inter;
+  -fx-font-size: -fuente-etiqueta;
+  -fx-font-weight: bold;
+  -fx-text-fill: -color-texto;
+}
+
+/* Tira de días (mismos estados que la web, DISENO.md §6) */
+
+.tira-dias {
+  -fx-spacing: -espacio-6;
+}
+
+.chip-dia {
+  -fx-background-color: -color-superficie;
+  -fx-border-color: -color-borde;
+  -fx-border-width: -borde-ancho;
+  -fx-background-radius: -radio-chip;
+  -fx-border-radius: -radio-chip;
+  -fx-padding: -espacio-8;
+  -fx-cursor: hand;
+}
+
+.chip-dia-numero {
+  -fx-font-family: -fuente-barlow;
+  -fx-font-size: -fuente-numero-dia;
+  -fx-text-fill: -color-texto;
+  -fx-alignment: center;
+}
+
+.chip-dia-etiqueta {
+  -fx-font-family: -fuente-inter;
+  -fx-font-size: -fuente-micro;
+  -fx-text-fill: -color-texto-secundario;
+  -fx-alignment: center;
+}
+
+.chip-dia-activo {
+  -fx-background-color: -color-acento;
+  -fx-border-color: -color-acento;
+}
+
+.chip-dia-activo > .chip-dia-numero {
+  -fx-text-fill: -color-sobre-acento;
+}
+
+.chip-dia-activo > .chip-dia-etiqueta {
+  -fx-text-fill: -color-sobre-acento-suave;
+}
+
+.chip-dia-deshabilitado {
+  -fx-opacity: -opacidad-atenuado;
+}
+
+/* Matriz de la grilla (DISENO.md §7) */
+
+.matriz {
+  -fx-hgap: -espacio-6;
+  -fx-vgap: -espacio-6;
+}
+
+.encabezado-cancha {
+  -fx-font-family: -fuente-inter;
+  -fx-font-size: -fuente-etiqueta;
+  -fx-text-fill: -color-texto-secundario;
+  -fx-alignment: center;
+}
+
+.hora-matriz {
+  -fx-font-family: -fuente-barlow;
+  -fx-font-size: -fuente-hora-matriz;
+  -fx-text-fill: -color-texto-secundario;
+  -fx-alignment: center-right;
+}
+
+.celda {
+  -fx-font-family: -fuente-barlow;
+  -fx-font-size: -fuente-precio;
+  -fx-background-radius: -radio-control;
+  -fx-border-radius: -radio-control;
+  -fx-border-width: -borde-ancho;
+  -fx-padding: -espacio-8;
+  -fx-min-height: -toque-fila-desktop;
+  -fx-alignment: center;
+}
+
+.turno-libre {
+  -fx-background-color: -color-superficie;
+  -fx-border-color: -color-borde;
+  -fx-text-fill: -color-texto;
+  -fx-cursor: hand;
+}
+
+.turno-libre.turno-seleccionado {
+  -fx-background-color: -color-acento;
+  -fx-border-color: -color-acento;
+  -fx-text-fill: -color-sobre-acento;
+}
+
+.turno-ocupado {
+  -fx-background-color: -color-superficie;
+  -fx-border-color: -color-borde;
+  -fx-text-fill: -color-texto-secundario;
+  -fx-opacity: -opacidad-atenuado;
+}
+
+.turno-bloqueado {
+  -fx-background-color: -color-superficie;
+  -fx-border-color: -color-borde;
+  -fx-text-fill: -color-texto-secundario;
+  -fx-opacity: -opacidad-atenuado;
+}
+
+.turno-pasado {
+  -fx-background-color: -color-superficie;
+  -fx-border-color: -color-borde;
+  -fx-text-fill: -color-texto;
+  -fx-opacity: -opacidad-pasado;
+}
+
+.turno-mia {
+  -fx-background-color: -color-superficie;
+  -fx-border-color: -color-positivo;
+  -fx-text-fill: -color-positivo;
+}
+
+/* Card "Próximamente" (DISENO.md §6) */
+
+.card-proximamente {
+  -fx-background-color: -color-superficie;
+  -fx-background-radius: -radio-card;
+  -fx-border-radius: -radio-card;
+  -fx-border-color: -color-borde;
+  -fx-border-width: -borde-ancho;
+}

@@ -8,6 +8,7 @@ export default defineConfig({
     proxy: {
       '/health': 'http://localhost:8080',
       '/v3': 'http://localhost:8080',
+      '/complejos': 'http://localhost:8080',
     },
   },
 })

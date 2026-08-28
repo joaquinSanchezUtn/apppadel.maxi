@@ -6,3 +6,5 @@ export {
 } from './client';
 
 export { tokens, colores, colorToken, type Tema } from './tokens';
+
+export * from './grilla';
