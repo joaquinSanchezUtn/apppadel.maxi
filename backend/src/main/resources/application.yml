@@ -1,0 +1,56 @@
+# Configuración base (perfil por defecto = "producción/local sin seed").
+# Las variables SPRING_DATASOURCE_* las inyecta el entorno (ver .env.example);
+# los valores después de ":" son defaults para desarrollo sin Docker Compose levantado con esas vars.
+spring:
+  application:
+    name: backend
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3306/padel?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Argentina/Buenos_Aires}
+    username: ${SPRING_DATASOURCE_USERNAME:padel}
+    password: ${SPRING_DATASOURCE_PASSWORD:padel}
+
+  jpa:
+    # Flyway manda: Hibernate solo valida que el esquema coincida con las entidades.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+          batch_size: 50
+        order_inserts: true
+
+  flyway:
+    locations: classpath:db/migration
+
+# Metadata expuesta en GET /health. info.app.version se completa desde el pom (filtrado de Maven).
+info:
+  app:
+    version: '@info.app.version@'
+
+# Configuración propia del dominio de reservas (ver ar.com.padel.config.PadelProperties).
+padel:
+  zona: America/Argentina/Buenos_Aires
+  generacion:
+    dias: 30
+  reserva:
+    anticipacion-minima-min: 15
+    dias-maximos: 14
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+---
+# Perfil "dev": habilita SeedDesarrolloRunner (carga seed/complejos-dev.json y genera turnos).
+# El seed ya no es una migración Flyway (ver docs/seed/datos-complejos-mdq.md): un volumen de
+# MySQL local que ya tenía el viejo R__seed_dev en su historial no debe romper el arranque
+# porque esa migración "desapareció" del classpath.
+spring:
+  config:
+    activate:
+      on-profile: dev
+  flyway:
+    ignore-migration-patterns: "*:missing"

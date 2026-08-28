@@ -33,7 +33,7 @@ El contrato entre backend y clientes es el OpenAPI que publica Spring (springdoc
 
 | Entidad | Campos clave | Notas |
 |---|---|---|
-| Complejo | nombre, dirección, zona, teléfono, horaApertura, horaCierre, duracionTurnoMin | duración 60 o 90 según el complejo |
+| Complejo | nombre, dirección, zona, teléfono, horaApertura, horaCierre, duracionTurnoMin, diasAnticipacion, slug | duración 60 o 90 según el complejo; diasAnticipacion default 14 |
 | Cancha | complejo, nombre, techada, activa | |
 | PrecioFranja | cancha, diaSemana, horaDesde, horaHasta, precio | "modificar precios" del documento |
 | Turno | cancha, inicio, fin, estado (LIBRE / RESERVADO / BLOQUEADO), precio, version | se generan por adelantado (ej. 30 días), uno por cancha y horario |
@@ -59,7 +59,7 @@ Diez pantallas. Cada una sigue el mismo ciclo: endpoint con test → React → J
 |---|---|---|---|
 | 18 | Login con Google | ambos | `POST /auth/google {idToken}` → JWT con rol |
 | 1 | Home: fecha → complejos con disponibilidad | jugador | `GET /complejos?fecha=` |
-| 2 | Complejo: grilla canchas × horarios | jugador | `GET /complejos/{id}/grilla?fecha=` |
+| 2 | Complejo: grilla canchas × horarios | jugador | `GET /complejos/{slug}/grilla?fecha=` |
 | 3 | Confirmar reserva | jugador | `POST /reservas {turnoId}` → 201 / 409 |
 | 4 | Reserva confirmada | jugador | `GET /reservas/{id}` |
 | 5 | Mis reservas y cancelar | jugador | `GET /me/reservas`, `DELETE /reservas/{id}` |
@@ -86,13 +86,17 @@ Paso 7 — Test fuerte y piloto.
 
 Cada paso se cierra con: API con test, React funcionando, JavaFX funcionando, paridad entre ambos, y nada de lo anterior roto.
 
-## 6. Reglas de negocio v0 a definir
+## 6. Reglas de negocio v0 (definidas)
 
-- Duración del turno por complejo (60 / 90 min).
-- Plazo máximo para cancelar (en v0 no hay penalidad, pero la regla ya queda registrada).
-- Cuántos días hacia adelante se puede reservar (ej. 14).
-- Cuántas reservas activas puede tener un jugador a la vez (ej. 2).
-- Turnos pasados y turnos que empiezan en menos de X minutos: no reservables.
+- Turnos de 90 minutos, fijos para todos los complejos en v0, con grilla alineada a la hora de apertura (8:00, 9:30, 11:00…).
+- Horario por defecto 8:00 a 23:00, configurable por complejo: diez turnos por cancha y día.
+- Anticipación: cada complejo define cuántos días hacia adelante se puede reservar; 14 por defecto. Fuera de ese rango la API responde 400.
+- Cancelación: el jugador puede cancelar hasta 24 h antes del inicio; después, no desde la app (en v0 no hay penalidad).
+- Reservas activas: sin límite por jugador, pero no pueden solaparse en el tiempo; un turno superpuesto a otra reserva activa del mismo jugador se rechaza con 409.
+- Turnos pasados o en curso: no reservables. Se puede reservar hasta el minuto exacto de inicio.
+- Hora del servidor en America/Argentina/Buenos_Aires; todo cálculo de "pasado" y de plazos se hace en el backend, nunca en el cliente.
+- La grilla se ve sin login; el login con Google aparece recién al reservar.
+- Tema: oscuro por defecto, claro si el usuario lo elige. Grilla por cancha en móvil, matriz completa en escritorio.
 
 ## 7. Test fuerte v0 (criterios de salida)
 
