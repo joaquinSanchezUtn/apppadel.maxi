@@ -25,6 +25,23 @@ public interface TurnoRepository extends JpaRepository<Turno, Long> {
 	Optional<Turno> findByCanchaIdAndInicio(Long canchaId, LocalDateTime inicio);
 
 	/**
+	 * Turnos de un complejo para armar la grilla de un día: el filtro es por {@code inicio}
+	 * (el turno "pertenece" al día en que empieza, aunque {@code fin} caiga al día siguiente).
+	 * join fetch de cancha para no pagar un N+1 al armar el DTO por cancha.
+	 */
+	@Query("""
+			select t from Turno t join fetch t.cancha c
+			 where t.complejo.id = :complejoId
+			   and t.inicio >= :desde
+			   and t.inicio <  :hasta
+			 order by c.id asc, t.inicio asc
+			""")
+	List<Turno> buscarGrilla(
+			@Param("complejoId") Long complejoId,
+			@Param("desde") LocalDateTime desde,
+			@Param("hasta") LocalDateTime hasta);
+
+	/**
 	 * Anti doble reserva, red 1: UPDATE atómico por PK. Si devuelve 0, el turno ya no estaba LIBRE
 	 * y no hay que crear ninguna reserva. clearAutomatically es obligatorio: sin eso, el Turno que
 	 * quedó en el persistence context sigue diciendo LIBRE. t.version se incrementa a mano porque

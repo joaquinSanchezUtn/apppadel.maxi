@@ -164,9 +164,83 @@ class GeneradorTurnosServiceTest {
 				.isInstanceOf(FranjaPrecioInexistenteException.class);
 	}
 
+	// ===================== Paso 1: cierre nocturno (ver docs/seed/datos-complejos-mdq.md) =====================
+
+	@Test
+	void cierreNocturno_generaElTurnoQueCruzaMedianoche() {
+		Complejo complejo = complejoRepository.save(
+				DatosDePrueba.complejoConCierreNocturno(LocalTime.of(22, 0), LocalTime.of(1, 0), 60));
+		Cancha cancha = canchaRepository.save(DatosDePrueba.cancha(complejo));
+		cubrirTodoElDia(cancha, new BigDecimal("1000.00"));
+		LocalDate hoy = LocalDate.now();
+
+		ResultadoGeneracion resultado = generador.generar(cancha.getId(), hoy, 1);
+
+		// 22:00-23:00, 23:00-00:00 y 00:00-01:00 (del día siguiente): la jornada completa son 3 horas.
+		assertThat(resultado.creados()).isEqualTo(3);
+		List<Turno> turnos = turnoRepository.findByCanchaIdOrderByInicioAsc(cancha.getId());
+		assertThat(turnos).extracting(Turno::getInicio)
+				.containsExactly(hoy.atTime(22, 0), hoy.atTime(23, 0), hoy.plusDays(1).atTime(0, 0));
+		assertThat(turnos.get(2).getFin()).isEqualTo(hoy.plusDays(1).atTime(1, 0));
+	}
+
+	@Test
+	void cierreNocturno_correrDosVeces_esIdempotenteConElTurnoQueCruzaMedianoche() {
+		// Regresión puntual: el turno de 00:00 del día siguiente tiene que detectarse como
+		// "ya existente" en la segunda corrida (por eso el generador amplía un día el rango
+		// de búsqueda); si no, esto rompe con una violación de uk_turno_cancha_inicio.
+		Complejo complejo = complejoRepository.save(
+				DatosDePrueba.complejoConCierreNocturno(LocalTime.of(22, 0), LocalTime.of(1, 0), 60));
+		Cancha cancha = canchaRepository.save(DatosDePrueba.cancha(complejo));
+		cubrirTodoElDia(cancha, new BigDecimal("1000.00"));
+		LocalDate hoy = LocalDate.now();
+
+		ResultadoGeneracion primera = generador.generar(cancha.getId(), hoy, 1);
+		ResultadoGeneracion segunda = generador.generar(cancha.getId(), hoy, 1);
+
+		assertThat(primera.creados()).isEqualTo(3);
+		assertThat(segunda.creados()).isZero();
+		assertThat(turnoRepository.countByCanchaId(cancha.getId())).isEqualTo(3);
+	}
+
+	@Test
+	void complejo24Horas_generaExactamenteLosTurnosDeUnDiaCompleto() {
+		// Kongo: abre 00:00, "cierra" 24:00 (medianoche del día siguiente).
+		Complejo complejo = complejoRepository.save(
+				DatosDePrueba.complejoConCierreNocturno(LocalTime.of(0, 0), LocalTime.of(0, 0), 90));
+		Cancha cancha = canchaRepository.save(DatosDePrueba.cancha(complejo));
+		cubrirTodoElDia(cancha, new BigDecimal("1000.00"));
+
+		ResultadoGeneracion resultado = generador.generar(cancha.getId(), LocalDate.now(), 1);
+
+		assertThat(resultado.creados()).isEqualTo(16); // 24h * 60 / 90 = 16 turnos exactos, sin resto
+	}
+
+	@Test
+	void precioConHoraHastaFinDeDia_cubreHastaMedianoche() {
+		Complejo complejo = complejoRepository.save(DatosDePrueba.complejo(LocalTime.of(18, 0), LocalTime.of(23, 0), 60));
+		Cancha cancha = canchaRepository.save(DatosDePrueba.cancha(complejo));
+		for (DayOfWeek dia : DayOfWeek.values()) {
+			precioFranjaRepository.save(new PrecioFranja(cancha, dia, LocalTime.of(18, 0), LocalTime.MIDNIGHT, new BigDecimal("5000.00")));
+		}
+		LocalDate hoy = LocalDate.now();
+
+		generador.generar(cancha.getId(), hoy, 1);
+
+		Turno ultimoTurno = turnoRepository.findByCanchaIdAndInicio(cancha.getId(), hoy.atTime(22, 0)).orElseThrow();
+		assertThat(ultimoTurno.getPrecio()).isEqualByComparingTo("5000.00");
+	}
+
 	private void cubrirTodaLaSemana(Cancha cancha, LocalTime desde, LocalTime hasta, BigDecimal precio) {
 		for (DayOfWeek dia : DayOfWeek.values()) {
 			precioFranjaRepository.save(new PrecioFranja(cancha, dia, desde, hasta, precio));
+		}
+	}
+
+	/** Una franja por día, de 00:00 a "fin del día": cubre cualquier hora sin importar cuántas veces cruce medianoche. */
+	private void cubrirTodoElDia(Cancha cancha, BigDecimal precio) {
+		for (DayOfWeek dia : DayOfWeek.values()) {
+			precioFranjaRepository.save(new PrecioFranja(cancha, dia, LocalTime.MIDNIGHT, LocalTime.MIDNIGHT, precio));
 		}
 	}
 }

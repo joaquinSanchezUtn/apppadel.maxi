@@ -59,7 +59,7 @@ Diez pantallas. Cada una sigue el mismo ciclo: endpoint con test → React → J
 |---|---|---|---|
 | 18 | Login con Google | ambos | `POST /auth/google {idToken}` → JWT con rol |
 | 1 | Home: fecha → complejos con disponibilidad | jugador | `GET /complejos?fecha=` |
-| 2 | Complejo: grilla canchas × horarios | jugador | `GET /complejos/{id}/grilla?fecha=` |
+| 2 | Complejo: grilla canchas × horarios | jugador | `GET /complejos/{slug}/grilla?fecha=` |
 | 3 | Confirmar reserva | jugador | `POST /reservas {turnoId}` → 201 / 409 |
 | 4 | Reserva confirmada | jugador | `GET /reservas/{id}` |
 | 5 | Mis reservas y cancelar | jugador | `GET /me/reservas`, `DELETE /reservas/{id}` |

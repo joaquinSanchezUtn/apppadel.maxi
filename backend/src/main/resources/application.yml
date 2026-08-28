@@ -44,10 +44,13 @@ springdoc:
     path: /swagger-ui.html
 
 ---
-# Perfil "dev": suma el seed repetible y habilita el runner que genera turnos al arrancar.
+# Perfil "dev": habilita SeedDesarrolloRunner (carga seed/complejos-dev.json y genera turnos).
+# El seed ya no es una migración Flyway (ver docs/seed/datos-complejos-mdq.md): un volumen de
+# MySQL local que ya tenía el viejo R__seed_dev en su historial no debe romper el arranque
+# porque esa migración "desapareció" del classpath.
 spring:
   config:
     activate:
       on-profile: dev
   flyway:
-    locations: classpath:db/migration,classpath:db/seed
+    ignore-migration-patterns: "*:missing"

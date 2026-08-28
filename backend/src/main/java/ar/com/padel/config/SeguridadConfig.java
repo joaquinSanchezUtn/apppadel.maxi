@@ -9,11 +9,11 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * Configuración de seguridad del Paso 0.
+ * Configuración de seguridad de los Pasos 0 y 1.
  *
- * En este paso todavía no hay login (eso es el Paso 2), así que la regla es simple:
- * lo público es /health y la documentación OpenAPI, todo lo demás requiere autenticación
- * (devuelve 401, no redirige a un formulario de login).
+ * Todavía no hay login (eso es el Paso 2), así que la regla es simple: lo público es /health,
+ * la documentación OpenAPI y la grilla de un complejo (PLAN.md sección 6: "la grilla se ve sin
+ * login"); todo lo demás requiere autenticación (devuelve 401, no redirige a un formulario).
  */
 @Configuration
 @EnableWebSecurity
@@ -29,7 +29,8 @@ public class SeguridadConfig {
 					"/health",
 					"/v3/api-docs/**",
 					"/swagger-ui/**",
-					"/swagger-ui.html"
+					"/swagger-ui.html",
+					"/complejos/*/grilla"
 				).permitAll()
 				.anyRequest().authenticated()
 			)

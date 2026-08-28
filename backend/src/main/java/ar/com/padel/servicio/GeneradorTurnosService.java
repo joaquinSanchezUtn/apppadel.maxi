@@ -60,18 +60,15 @@ public class GeneradorTurnosService {
 		}
 
 		LocalTime horaApertura = complejo.getHoraApertura();
-		LocalTime horaCierre = complejo.getHoraCierre();
-		if (!horaCierre.isAfter(horaApertura)) {
-			// El CHECK de la base ya lo impide; esta validación es defensiva y da un mensaje más claro.
-			throw new IllegalStateException(
-					"Horario que cruza la medianoche no soportado en v0 (cancha " + canchaId + ")");
-		}
 		int duracion = complejo.getDuracionTurnoMin();
 
 		List<PrecioFranja> franjas = precioFranjaRepository.findByCanchaId(canchaId);
 
 		LocalDateTime rangoDesde = desde.atStartOfDay();
-		LocalDateTime rangoHasta = desde.plusDays(dias).atStartOfDay();
+		// +1 día extra de margen: un turno generado para el último día del rango puede tener su
+		// inicio recién en el día siguiente si la jornada cruza medianoche (cierreDiaSiguiente),
+		// y esta ventana es la que usa la detección de existentes para seguir siendo idempotente.
+		LocalDateTime rangoHasta = desde.plusDays(dias + 1).atStartOfDay();
 		Set<LocalDateTime> existentes = new HashSet<>(
 				turnoRepository.buscarIniciosEnRango(canchaId, rangoDesde, rangoHasta));
 
@@ -81,13 +78,15 @@ public class GeneradorTurnosService {
 		for (int i = 0; i < dias; i++) {
 			LocalDate fecha = desde.plusDays(i);
 			LocalDateTime cursor = fecha.atTime(horaApertura);
-			LocalDateTime limite = fecha.atTime(horaCierre);
+			LocalDateTime limite = complejo.cierreDe(fecha);
 
 			while (!cursor.plusMinutes(duracion).isAfter(limite)) {
 				if (existentes.contains(cursor)) {
 					salteados++;
 				} else {
-					BigDecimal precio = precioPara(franjas, canchaId, fecha.getDayOfWeek(), cursor.toLocalTime());
+					// El turno pertenece al día en que empieza: el precio se busca con el día
+					// real de "cursor", no con "fecha" (pueden diferir si cruza medianoche).
+					BigDecimal precio = precioPara(franjas, canchaId, cursor.toLocalDate().getDayOfWeek(), cursor.toLocalTime());
 					nuevos.add(new Turno(cancha, complejo, cursor, cursor.plusMinutes(duracion), EstadoTurno.LIBRE, precio));
 				}
 				cursor = cursor.plusMinutes(duracion);
@@ -103,13 +102,16 @@ public class GeneradorTurnosService {
 
 	/**
 	 * Precio vigente para un día y hora dados. Si dos franjas se solapan, gana la de hora_desde
-	 * mayor (la más específica). Si ninguna franja cubre el horario: falla ruidoso (decisión (b)
-	 * del arquitecto, pendiente de confirmar el fallback con precio_base).
+	 * mayor (la más específica). hora_hasta = 00:00 es un valor especial: "fin del día", así que
+	 * cubre cualquier hora desde su hora_desde en adelante (nunca hay una hora "antes de 00:00"
+	 * dentro del mismo día). Si ninguna franja cubre el horario: falla ruidoso (decisión (b) del
+	 * arquitecto, pendiente de confirmar el fallback con precio_base).
 	 */
 	private BigDecimal precioPara(List<PrecioFranja> franjas, Long canchaId, DayOfWeek dia, LocalTime hora) {
 		return franjas.stream()
 				.filter(franja -> franja.getDiaSemana() == dia)
-				.filter(franja -> !hora.isBefore(franja.getHoraDesde()) && hora.isBefore(franja.getHoraHasta()))
+				.filter(franja -> !hora.isBefore(franja.getHoraDesde()))
+				.filter(franja -> franja.getHoraHasta().equals(LocalTime.MIDNIGHT) || hora.isBefore(franja.getHoraHasta()))
 				.max(Comparator.comparing(PrecioFranja::getHoraDesde))
 				.map(PrecioFranja::getPrecio)
 				.orElseThrow(() -> new FranjaPrecioInexistenteException(canchaId, dia, hora));

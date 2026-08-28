@@ -1,5 +1,7 @@
 package ar.com.padel.web.error;
 
+import ar.com.padel.servicio.excepcion.ComplejoNoEncontradoException;
+import ar.com.padel.servicio.excepcion.FechaFueraDeRangoException;
 import ar.com.padel.servicio.excepcion.ReservaInvalidaException;
 import ar.com.padel.servicio.excepcion.ReservaNoEncontradaException;
 import ar.com.padel.servicio.excepcion.TurnoBloqueadoException;
@@ -59,6 +61,26 @@ public class ManejadorErroresGlobal {
 		ProblemDetail detalle = ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_ENTITY, excepcion.getMessage());
 		detalle.setType(URI.create("/errores/reserva-invalida"));
 		detalle.setTitle("Reserva inválida");
+		return detalle;
+	}
+
+	@ExceptionHandler(ComplejoNoEncontradoException.class)
+	public ProblemDetail manejarComplejoNoEncontrado(ComplejoNoEncontradoException excepcion) {
+		ProblemDetail detalle = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, excepcion.getMessage());
+		detalle.setType(URI.create("/errores/complejo-no-encontrado"));
+		detalle.setTitle("Complejo no encontrado");
+		detalle.setProperty("slug", excepcion.getSlug());
+		return detalle;
+	}
+
+	@ExceptionHandler(FechaFueraDeRangoException.class)
+	public ProblemDetail manejarFechaFueraDeRango(FechaFueraDeRangoException excepcion) {
+		ProblemDetail detalle = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, excepcion.getMessage());
+		detalle.setType(URI.create("/errores/fecha-fuera-de-rango"));
+		detalle.setTitle("Fecha fuera de rango");
+		detalle.setProperty("fecha", excepcion.getFecha());
+		detalle.setProperty("minima", excepcion.getMinima());
+		detalle.setProperty("maxima", excepcion.getMaxima());
 		return detalle;
 	}
 }

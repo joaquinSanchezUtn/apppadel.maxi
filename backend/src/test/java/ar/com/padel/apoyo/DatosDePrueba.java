@@ -15,8 +15,19 @@ public final class DatosDePrueba {
 	}
 
 	public static Complejo complejo(LocalTime apertura, LocalTime cierre, int duracionMin) {
+		return complejo(apertura, cierre, false, duracionMin, 14);
+	}
+
+	/** Variante con cierre que cruza medianoche, para los tests del Paso 1 (grilla). */
+	public static Complejo complejoConCierreNocturno(LocalTime apertura, LocalTime cierre, int duracionMin) {
+		return complejo(apertura, cierre, true, duracionMin, 14);
+	}
+
+	public static Complejo complejo(LocalTime apertura, LocalTime cierre, boolean cierreDiaSiguiente,
+			int duracionMin, int diasAnticipacion) {
 		int n = SECUENCIA.incrementAndGet();
-		return new Complejo("Complejo de prueba " + n, "Calle Falsa " + n, "Zona test", null, apertura, cierre, duracionMin);
+		return new Complejo("complejo-test-" + n, "Complejo de prueba " + n, "Calle Falsa " + n, "Zona test", null,
+				apertura, cierre, cierreDiaSiguiente, duracionMin, diasAnticipacion);
 	}
 
 	public static Cancha cancha(Complejo complejo) {
