@@ -11,7 +11,6 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Estado del servicio y la base de datos */
         get: operations["health"];
         put?: never;
         post?: never;
@@ -26,23 +25,11 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         HealthResponse: {
-            /**
-             * @description Estado general del servicio
-             * @enum {string}
-             */
-            estado: "ok" | "degradado";
-            /** @description Versión de la aplicación */
-            version: string;
-            /**
-             * @description Estado de la conexión a la base de datos
-             * @enum {string}
-             */
-            base: "ok" | "error";
-            /**
-             * Format: date-time
-             * @description Instante de la consulta (ISO-8601)
-             */
-            hora: string;
+            estado?: string;
+            version?: string;
+            base?: string;
+            /** Format: date-time */
+            hora?: string;
         };
     };
     responses: never;
@@ -62,22 +49,13 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Servicio y base operativos */
+            /** @description OK */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HealthResponse"];
-                };
-            };
-            /** @description Servicio degradado (base no responde) */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HealthResponse"];
+                    "*/*": components["schemas"]["HealthResponse"];
                 };
             };
         };

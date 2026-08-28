@@ -2,7 +2,7 @@ import type { paths } from './api';
 
 /** Respuesta tipada de GET /health. */
 export type HealthResponse =
-  paths['/health']['get']['responses']['200']['content']['application/json'];
+  paths['/health']['get']['responses']['200']['content']['*/*'];
 
 export type ApiClientOptions = {
   /** URL base del backend (vacío = mismo origen, p. ej. proxy de Vite). */
